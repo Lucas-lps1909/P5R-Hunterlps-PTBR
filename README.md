@@ -1,10 +1,14 @@
-# P5R Hunterlps 1.0.0
+# Persona 5 Royal • 1.0.1
 
 Launcher Android independente em português brasileiro para o port de Persona 5 Royal. **APK modificado pelo Hunterlps.**
 
-[Baixar o APK e consultar a versão](https://github.com/Lucas-lps1909/P5R-Hunterlps-PTBR/releases/tag/v1.0.0) · [Projeto de Brandon](https://github.com/Brandon04Gonzalez/p5r-android) · [Licença MIT](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md)
+[Baixar o APK e consultar a versão](https://github.com/Lucas-lps1909/P5R-Hunterlps-PTBR/releases/tag/v1.0.1) · [Projeto de Brandon](https://github.com/Brandon04Gonzalez/p5r-android) · [Licença MIT](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md)
 
-## O que mudou
+## Novidades da versão 1.0.1
+
+O aplicativo aparece no Android como **Persona 5 Royal**. O novo ícone traz uma máscara de baile. O menu ganhou abas numeradas, seções com recortes diagonais, retícula e um painel com a resolução e o limite de FPS configurados. Os números mostram os ajustes escolhidos, sem medir o desempenho ao vivo.
+
+## Menu
 
 | Aba | O que você encontra |
 | --- | --- |
@@ -13,7 +17,7 @@ Launcher Android independente em português brasileiro para o port de Persona 5 
 | Controles | Botões virtuais, posição, sensibilidade e controle físico |
 | Arquivos | Atalho, jogos salvos, tradução CPK, driver, diagnóstico e créditos |
 
-A raposa vermelha identifica esta edição. O botão principal fica visível ao navegar e indica a próxima ação. Ao mudar uma opção, o launcher atualiza o botão selecionado e, quando necessário, o controle de qualidade das sombras. Antes ele percorria toda a interface e atualizava os 19 botões. Essa otimização do menu não implica aumento de FPS no jogo.
+O botão principal fica visível ao navegar e indica a próxima ação. Ao mudar uma opção, o launcher atualiza o botão selecionado e, quando necessário, o controle de qualidade das sombras. Antes ele percorria toda a interface e atualizava os 19 botões. Essa otimização do menu não implica aumento de FPS no jogo.
 
 ## Antes de instalar
 
@@ -23,7 +27,7 @@ O português é do launcher. A tradução de diálogos e legendas é separada. O
 
 ## Código e compilação
 
-A edição 1.0.0 usa os sete arquivos Java, `icons.zip` e `build-release.py`. Os arquivos `launcher.zip` e `build.py` na raiz do GitHub pertencem à edição anterior em Smali. Para compilar a edição atual, use o código da tag v1.0.0.
+A edição 1.0.1 usa os sete arquivos Java, `icons.zip` e `build-release.py`. Os arquivos `launcher.zip` e `build.py` na raiz do GitHub pertencem à edição anterior em Smali. Para compilar a edição atual, use o código da tag v1.0.1.
 
 Use Python 3.10+, JDK 17 no PATH, [Apktool 2.11.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.11.1), android.jar da API 35, D8 do R8 8.7.18 e o [p5r.apk da versão v0.5.13](https://github.com/Brandon04Gonzalez/p5r-android/releases/tag/v0.5.13).
 

@@ -11,6 +11,11 @@ import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -389,41 +394,111 @@ public class Launcher extends Activity {
     private final LinearLayout[] pages = new LinearLayout[4];
     private final Button[] tabs = new Button[4];
     private final ScrollView[] scrolls = new ScrollView[4];
-    private static final int INK = 0xff101015, GOLD = 0xffffcd75, RED = 0xffbf192e;
-    private android.graphics.drawable.Drawable panel(int fill, int border) {
-        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
-        d.setColor(fill);
-        d.setCornerRadius(dp(9));
-        d.setStroke(dp(1), border);
-        return d;
+    private static final int INK=0xff0b0b0e, RED=0xffcc0823, GOLD=0xffffcf47, PAPER=0xfffff9ed;
+    private TextView summary;
+    private int selectedPage=-1;
+
+    // Build the geometry only when bounds change. No animation runs in the background.
+    private final class Cutout extends Drawable {
+        final Paint brush=new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Path shape=new Path(), stripe=new Path(), star=new Path(), dots=new Path();
+        final int fill,accent;
+        final boolean poster;
+        Cutout(int color,int edge,boolean full) {
+            fill=color; accent=edge; poster=full;
+        }
+        @Override protected void onBoundsChange(Rect b) {
+            float w=b.width(), h=b.height();
+            shape.reset(); stripe.reset(); star.reset(); dots.reset();
+            if (poster) {
+                shape.moveTo(0,h*.64f); shape.lineTo(w*.36f,0);
+                shape.lineTo(w*.49f,0); shape.lineTo(0,h*.93f); shape.close();
+                stripe.moveTo(w*.60f,h); stripe.lineTo(w,h*.13f);
+                stripe.lineTo(w,h*.5f); stripe.lineTo(w*.73f,h); stripe.close();
+                for (int y=0;y<h;y+=dp(9))
+                    for(int x=(y/dp(9)%2)*dp(4);x<w;x+=dp(9))
+                        if (x < w*.32f || x>w*.74f)
+                            dots.addCircle(x,y,dp(1)+0.7f,Path.Direction.CW);
+                float radius=Math.min(w*.21f,h*.40f);
+                for(int i=0;i<10;i++){
+                    double angle=Math.toRadians(-73+36*i);
+                    float r=i%2==0?radius:radius*.43f;
+                    float x=w*.94f+r*(float)Math.cos(angle), y=h*.68f+r*(float)Math.sin(angle);
+                    if(i==0)star.moveTo(x,y);else star.lineTo(x,y);
+                }
+                star.close();
+            } else {
+                float cut=Math.min(dp(10),w*.11f);
+                shape.moveTo(cut,0); shape.lineTo(w,0); shape.lineTo(w-cut,h);
+                shape.lineTo(0,h); shape.close();
+                stripe.moveTo(0,h); stripe.lineTo(cut,0); stripe.lineTo(cut+dp(4),0);
+                stripe.lineTo(dp(4),h); stripe.close();
+            }
+        }
+        @Override public void draw(Canvas c) {
+            Rect b=getBounds();
+            int count=c.save();
+            c.clipRect(b); c.translate(b.left,b.top);
+            if(poster)c.drawColor(0xffa10019);
+            brush.setColor(fill); c.drawPath(shape,brush);
+            brush.setColor(accent); c.drawPath(stripe,brush);
+            if(poster){
+                brush.setColor(0x4d0b0000); c.drawPath(dots,brush);
+                brush.setColor(INK); c.drawPath(star,brush);
+                brush.setStyle(Paint.Style.STROKE);brush.setStrokeWidth(dp(3));
+                brush.setColor(PAPER);c.drawPath(star,brush);brush.setStyle(Paint.Style.FILL);
+            }
+            c.restoreToCount(count);
+        }
+        @Override public void setAlpha(int a){brush.setAlpha(a);invalidateSelf();}
+        @Override public void setColorFilter(android.graphics.ColorFilter f){brush.setColorFilter(f);invalidateSelf();}
+        @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
+    }
+
+    private Drawable panel(int color,int edge){return new Cutout(color,edge,false);}
+
+    private void section(int index,String title) {
+        TextView heading=text(title,13,INK);
+        heading.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
+        heading.setLetterSpacing(.06f);
+        heading.setPadding(dp(17),dp(4),dp(16),dp(4));
+        heading.setBackground(panel(PAPER,INK));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);
+        lp.setMargins(0,dp(4),0,dp(6));
+        pages[index].addView(heading,lp);
+    }
+
+    private void updateSummary(){
+        Option res=findOption("RESOLUTION"),fps=findOption("NX_FPS_CAP");
+        if(res!=null && fps!=null)summary.setText("PT-BR    /    "+res.values[res.pick]+"    /    "+fps.values[fps.pick]+" FPS");
     }
 
     private void paint(Button b, boolean active) {
         b.setAllCaps(false);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
         b.setTextSize(14);
         b.setMinHeight(dp(48));
         b.setMinimumHeight(dp(48));
         b.setMinWidth(0);
         b.setMinimumWidth(0);
-        b.setPadding(dp(9),dp(6),dp(9),dp(6));
-        b.setTextColor(active ? Color.WHITE : GOLD);
+        b.setPadding(dp(14),dp(6),dp(12),dp(6));
+        b.setTextColor(active ? INK : PAPER);
         b.setBackgroundTintList(null);
         android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
-        bg.addState(new int[]{android.R.attr.state_pressed}, panel(0xff8e1426,GOLD));
-        bg.addState(new int[]{android.R.attr.state_focused}, panel(0xff45242d,GOLD));
-        bg.addState(new int[0],panel(active ? RED : 0xff292931, active ? 0xffed4055 : 0xff413e46));
+        bg.addState(new int[]{android.R.attr.state_pressed}, panel(active ? PAPER : RED,GOLD));
+        bg.addState(new int[]{android.R.attr.state_focused}, panel(active ? GOLD : 0xff8c1324,PAPER));
+        bg.addState(new int[0],panel(active ? GOLD : 0xff29282f, active ? INK : RED));
         b.setBackground(bg);
     }
 
     private void row(LinearLayout parent, LinearLayout r) {
-        r.setBackground(panel(0xff1c1c23,0xff2b2b34));
-        r.setPadding(dp(12),dp(5),dp(6),dp(5));
+        r.setBackground(panel(0xff101014,PAPER));
+        r.setPadding(dp(20),dp(4),dp(11),dp(4));
         for (int i=0;i<r.getChildCount();i++) {
             View child=r.getChildAt(i);
             if (child instanceof Button) {
                 paint((Button)child,false);
-                int width = r.getChildCount()==2 ? Math.min(dp(208),getResources().getDisplayMetrics().widthPixels*2/5) : dp(94);
+                int width = r.getChildCount()==2 ? Math.min(dp(208),getResources().getDisplayMetrics().widthPixels*2/5) : dp(100);
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,-2);
                 lp.leftMargin=dp(5);
                 child.setLayoutParams(lp);
@@ -435,10 +510,21 @@ public class Launcher extends Activity {
     }
 
     private void showPage(int page) {
+        if (page==selectedPage) return;
+        boolean animate=selectedPage>=0 && android.animation.ValueAnimator.areAnimatorsEnabled();
+        selectedPage=page;
         for (int i=0;i<4;i++) {
             scrolls[i].setVisibility(page==i ? View.VISIBLE : View.GONE);
             tabs[i].setSelected(i==page);
             paint(tabs[i],i==page);
+            tabs[i].setRotation(i==page ? -1.8f : 0f);
+            tabs[i].setTextColor(i==page?INK:PAPER);
+            scrolls[i].animate().cancel();
+            scrolls[i].setTranslationX(0);
+            if(i==page && animate){
+                scrolls[i].setTranslationX(dp(16));
+                scrolls[i].animate().translationX(0).setDuration(145).start();
+            }
         }
     }
     private TextView text(String label,int size,int color) {
@@ -451,22 +537,24 @@ public class Launcher extends Activity {
     void build() {
         LinearLayout shell=new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
-        shell.setBackgroundColor(INK);
+        shell.setBackground(new Cutout(0xffed0928,0xffe90927,true));
         shell.setPadding(dp(16),dp(8),dp(16),dp(4));
         LinearLayout top=new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        android.widget.ImageView fox=new android.widget.ImageView(this);
-        fox.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
-        top.addView(fox,dp(44),dp(44));
+        top.setBackground(panel(INK,PAPER));
+        top.setPadding(dp(16),dp(4),dp(10),dp(4));
+        android.widget.ImageView mask=new android.widget.ImageView(this);
+        mask.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+        top.addView(mask,dp(44),dp(44));
         LinearLayout brand=new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
         brand.setPadding(dp(10),0,dp(6),0);
-        TextView title=text("PERSONA 5 ROYAL",20,Color.WHITE);
+        TextView title=text("PERSONA 5 ROYAL",22,PAPER);
         title.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
         brand.addView(title);
-        TextView subtitle=text("HUNTERLPS   /   PT-BR    •    1.0.0",11,GOLD);
-        subtitle.setLetterSpacing(0.09f);
-        brand.addView(subtitle);
+        summary=text("",11,GOLD);
+        summary.setLetterSpacing(.08f);
+        brand.addView(summary);
         top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         play=new Button(this);
         paint(play,true);
@@ -478,11 +566,13 @@ public class Launcher extends Activity {
         shell.addView(bar);
         android.widget.FrameLayout body=new android.widget.FrameLayout(this);
         shell.addView(body,new LinearLayout.LayoutParams(-1,0,1));
-        String[] names={"Início","Imagem","Controles","Arquivos"};
+        String[] names={"01  INÍCIO","02  IMAGEM","03  CONTROLES","04  ARQUIVOS"};
         for(int i=0;i<4;i++) {
             final int n=i;
             tabs[i]=new Button(this);
             tabs[i].setText(names[i]);
+            tabs[i].setSingleLine(true);
+            tabs[i].setAutoSizeTextTypeUniformWithConfiguration(10,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);
             tabs[i].setOnClickListener(v->showPage(n));
             LinearLayout.LayoutParams item=new LinearLayout.LayoutParams(0,-2,1);
             if(i>0)item.leftMargin=dp(6);
@@ -495,11 +585,13 @@ public class Launcher extends Activity {
         }
         LinearLayout root=pages[0];
         status=text("",15,0xffffeee9);
-        status.setBackground(panel(0xff321920,0xff71313c));
-        status.setPadding(dp(12),dp(9),dp(12),dp(9));
+        status.setBackground(panel(0xff360d19,GOLD));
+        status.setPadding(dp(20),dp(9),dp(14),dp(9));
         LinearLayout.LayoutParams message=new LinearLayout.LayoutParams(-1,-2);
         message.bottomMargin=dp(8);
         root.addView(status,message);
+        section(0,"01   /   PREPARAR O JOGO");
+        section(3,"01   /   PERSONALIZAÇÃO");
         addRow(root, t("Archivo del juego (.nsp / .xci)", "Game file (.nsp / .xci)"), t("Elegir", "Choose"),
                 new View.OnClickListener() {
                     @Override
@@ -539,6 +631,7 @@ public class Launcher extends Activity {
                 public void onClick(View v) {
                     o.pick = (o.pick + 1) % o.values.length;
                     value.setText(label(o));
+                    if ("RESOLUTION".equals(o.key)||"NX_FPS_CAP".equals(o.key))updateSummary();
                     save();
                     if ("NX_SHADOWS".equals(o.key)) syncShadows();
                 }
@@ -546,6 +639,13 @@ public class Launcher extends Activity {
             optionButtons.put(o,value);
             int page = "language".equals(o.key) ? 0 :
                 (o.key.startsWith("NX_TOUCH") || o.key.contains("SENSITIVITY") || "NX_GAMEPAD_LAYOUT".equals(o.key)) ? 2 : 1;
+            switch (o.key) {
+                case "RESOLUTION": section(1,"01   /   TELA E ESCALA"); break;
+                case "GRAPHICS": section(1,"02   /   QUALIDADE E FPS"); break;
+                case "NX_NO_CROWD": section(1,"03   /   CENÁRIO E EFEITOS"); break;
+                case "NX_TOUCH_SHOW": section(2,"01   /   TOQUE NA TELA"); break;
+                case "NX_GAMEPAD_LAYOUT": section(2,"02   /   BOTÕES E SENSIBILIDADE"); break;
+            }
             row(pages[page],row);
         }
 
@@ -616,6 +716,7 @@ public class Launcher extends Activity {
                 exportSaves();
             }
         });
+        section(3,"02   /   DADOS E TRADUÇÃO");
         row(pages[3],saves);
 
         // Translation CPK import
@@ -676,6 +777,7 @@ public class Launcher extends Activity {
                 removeDriver();
             }
         });
+        section(3,"03   /   SISTEMA");
         row(pages[3],drvRow);
         showDriver();
 
@@ -736,6 +838,8 @@ public class Launcher extends Activity {
 
         TextView credits=text("APK modificado pelo Hunterlps\nPort Android • Brandon e BelmanteGu   /   Jogo • ATLUS e SEGA\nProjeto independente   •   Licenças e avisos no APK",13,GOLD);
         credits.setPadding(dp(8),dp(10),dp(8),dp(16));
+        credits.setPadding(dp(18),dp(10),dp(15),dp(12));
+        credits.setBackground(panel(INK,GOLD));
         pages[3].addView(credits);
         showPage(0);
         setContentView(shell);
@@ -760,6 +864,7 @@ public class Launcher extends Activity {
         }
         for (Option item : options) optionButtons.get(item).setText(label(item));
         syncShadows();
+        updateSummary();
         boolean selected = gameUri() != null;
         String mismatch;
         if (!hasAccess()) {

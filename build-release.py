@@ -1,4 +1,4 @@
-"""Compile Hunterlps 1.0.0 with JDK 17. See RELEASE.md."""
+"""Compile Hunterlps 1.0.1 with JDK 17. See RELEASE.md."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from subprocess import run
@@ -30,12 +30,12 @@ with TemporaryDirectory() as folder:
     call('java','-jar',args.apktool,'d','-s','-p',frame,args.apk,'-o',app)
     shutil.copyfile(tmp/'classes.dex',app/'classes.dex')
     meta=app/'apktool.yml'
-    meta.write_text(meta.read_text().replace('versionCode: 22','versionCode: 127').replace('versionName: 0.5.13','versionName: 1.0.0-hunterlps'))
+    meta.write_text(meta.read_text().replace('versionCode: 22','versionCode: 128').replace('versionName: 0.5.13','versionName: 1.0.1'))
     m=app/'AndroidManifest.xml'
     src=m.read_text(encoding='utf8')
     pkg='io.github.p5rrecomp'
     new='io.github.hunterlps.p5r'
-    src=src.replace('package="'+pkg+'"','package="'+new+'"').replace('android:name=".','android:name="'+pkg+'.').replace(pkg+'.logprovider',new+'.logprovider').replace('android:label="P5R"','android:label="P5R Hunterlps"').replace('android:debuggable="true"','android:debuggable="false"')
+    src=src.replace('package="'+pkg+'"','package="'+new+'"').replace('android:name=".','android:name="'+pkg+'.').replace(pkg+'.logprovider',new+'.logprovider').replace('android:label="P5R"','android:label="Persona 5 Royal"').replace('android:debuggable="true"','android:debuggable="false"')
     m.write_text(src,encoding='utf8')
     with ZipFile(p/'icons.zip') as icons:
         for icon in (app/'res').glob('mipmap-*/*.png'):
