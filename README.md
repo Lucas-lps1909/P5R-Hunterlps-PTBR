@@ -1,45 +1,43 @@
-# P5R Hunterlps • PT-BR
+# P5R Hunterlps 1.0.0
 
-Personalização do launcher Android de Persona 5 Royal, baseada na versão `0.5.13-launcher-a20-fix1`. Interface em português brasileiro, menus simplificados, ícone de raposa e tema em vermelho, preto e dourado.
+Launcher Android independente em português brasileiro para o port de Persona 5 Royal. **APK modificado pelo Hunterlps.**
 
-**APK modificado pelo Hunterlps** · Jogo original da ATLUS · Launcher base P5R Recomp.
+[Baixar o APK e consultar a versão](https://github.com/Lucas-lps1909/P5R-Hunterlps-PTBR/releases/tag/v1.0.0) · [Projeto de Brandon](https://github.com/Brandon04Gonzalez/p5r-android) · [Licença MIT](LICENSE) · [Avisos de terceiros](THIRD_PARTY_NOTICES.md)
 
-## Código editável
+## O que mudou
 
-O diretório `launcher/` contém a representação Smali e os recursos recuperados com Apktool. Se você baixou o repositório com `launcher.zip`, extraia esse arquivo ao lado de `build.py` para obter a mesma estrutura.
-
-| Arquivo | Função |
+| Aba | O que você encontra |
 | --- | --- |
-| `launcher/smali/io/github/p5rrecomp/Launcher.smali` | Menus, mensagens, ajustes e créditos |
-| `Lang.smali` | Idioma e tabela de traduções |
-| `P5Theme.smali` e `P5BackgroundView.smali` | Cores e fundo |
-| `ControlsEditor.smali` e `ImportActivity.smali` | Editor de controles e preparação |
-| `launcher/res/` | Ícones, cores e estilos Android |
-| `launcher/AndroidManifest.xml` | Atividades, permissões e identificador |
-| `build.py` | Montagem e validação do APK sem assinatura |
+| Início | Status, seleção do jogo, chaves e idioma dos textos do jogo base |
+| Imagem | Resolução, filtros, sombras, qualidade e limite de FPS |
+| Controles | Botões virtuais, posição, sensibilidade e controle físico |
+| Arquivos | Atalho, jogos salvos, tradução CPK, driver, diagnóstico e créditos |
 
-Os arquivos Smali ficam no mesmo pacote. O APK fornecido contém código compilado. Os fontes originais Java, Kotlin e C++ não estão disponíveis. A tradução cobre o launcher. Diálogos e legendas dependem dos dados externos do jogo.
+A raposa vermelha identifica esta edição. O botão principal fica visível ao navegar e indica a próxima ação. Ao mudar uma opção, o launcher atualiza o botão selecionado e, quando necessário, o controle de qualidade das sombras. Antes ele percorria toda a interface e atualizava os 19 botões. Essa otimização do menu não implica aumento de FPS no jogo.
 
-## Como compilar
+## Antes de instalar
 
-Use Python 3.10 ou superior, Java 17 e [Apktool 2.11.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.11.1). Salve o APK original e o JAR fora do repositório. Execute na pasta deste README, ajustando os caminhos.
+Requer Android 10 ou superior, ARM64 e Vulkan 1.1. O pacote `io.github.hunterlps.p5r` instala separadamente. Faça backup dos jogos salvos antes de abrir. As edições podem compartilhar a pasta externa `Persona 5 Royal` e as configurações. Você pode precisar selecionar os arquivos novamente. O launcher pede acesso a todos os arquivos para ler os dados do jogo.
 
-```sh
-python build.py "../Persona 5 Royal 0.5.13-launcher-a20-fix1.apk" "../apktool_2.11.1.jar"
-```
+O português é do launcher. A tradução de diálogos e legendas é separada. O APK não fornece jogo, chaves, firmware ou pacote de tradução. Use sua própria cópia compatível. Esta versão segue a base de Brandon v0.5.13. Recursos exclusivos do launcher anterior a20-fix1, como papéis de parede animados, não fazem parte desta base.
 
-O script confere o SHA-256 da base, recupera sete bibliotecas ARM64 em uma pasta temporária e gera `dist/Hunterlps-unsigned.apk`. Para indicar outro executável Java, acrescente `--java "caminho/para/java"`.
+## Código e compilação
 
-Para instalar, alinhe e assine com sua própria chave usando Android SDK Build Tools. Mantenha a chave em local seguro e use a mesma nas próximas versões.
+A edição 1.0.0 usa os sete arquivos Java, `icons.zip` e `build-release.py`. Os arquivos `launcher.zip` e `build.py` na raiz do GitHub pertencem à edição anterior em Smali. Para compilar a edição atual, use o código da tag v1.0.0.
+
+Use Python 3.10+, JDK 17 no PATH, [Apktool 2.11.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.11.1), android.jar da API 35, D8 do R8 8.7.18 e o [p5r.apk da versão v0.5.13](https://github.com/Brandon04Gonzalez/p5r-android/releases/tag/v0.5.13).
 
 ```sh
-zipalign -f 4 dist/Hunterlps-unsigned.apk dist/aligned.apk
-apksigner sign --ks ../minha-chave.jks --out dist/Hunterlps.apk dist/aligned.apk
-apksigner verify --verbose dist/Hunterlps.apk
+python build-release.py p5r.apk apktool.jar android.jar r8.jar
+zipalign -f 4 Hunterlps-unsigned.apk aligned.apk
+apksigner sign --ks ../sua-chave.jks --out Hunterlps.apk aligned.apk
+apksigner verify --verbose Hunterlps.apk
 ```
 
-## Verificação e limites
+O script confere o SHA-256 do APK base, compila o launcher e preserva as sete bibliotecas ARM64 da versão de Brandon. Para consultar o código nativo, veja a [revisão de origem](https://github.com/Brandon04Gonzalez/p5r-android/tree/6a0a13b9af5df3b5dc45d9d5b61bad7f78e3df4e). Os avisos acompanham o APK em `assets/`. A assinatura da distribuição fica separada dos fontes.
 
-A recompilação limpa reproduziu o conteúdo de cada entrada do APK antes da assinatura. O teste de execução em celular permanece pendente. A base exige Android 10 ou superior, ARM64 e Vulkan 1.1. Ela solicita acesso a todos os arquivos e mantém o modo de depuração original. Faça backup dos dados antes de substituir uma versão com assinatura diferente.
+Validação da versão distribuída • compilação, alinhamento, assinatura, comparação das bibliotecas e testes de localização. A execução em aparelho Android ainda não foi testada.
 
-O projeto exclui o APK original, as bibliotecas nativas, os arquivos do jogo, as chaves e as credenciais. Os componentes de terceiros continuam sujeitos às respectivas licenças.
+## Créditos
+
+Copyright (c) 2026 BelmanteGu e Brandon, conforme o arquivo LICENSE. Port de Persona 5 Royal para Android por Brandon. Adaptação da interface, revisão PT-BR e identidade visual desta edição por Hunterlps. O jogo pertence à ATLUS e à SEGA. Projeto de fãs sem afiliação oficial com ATLUS, SEGA ou Nintendo.
